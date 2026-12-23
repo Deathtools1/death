@@ -1,3 +1,14 @@
 {
-  "projects": []
+  "projects": [
+    {
+      "id": "1",
+      "name": "accora",
+      "year": "2026",
+      "description": "",
+      "url": "https://accora.live",
+      "image": "https://media.discordapp.net/attachments/1519353145140969494/1585154983865876480/New_Project_22.png?ex=6b2ca21e&is=6b2b509e&hm=55a9b69e5ee4e0137689adeda792cfdff6c33c2e1f1f895612259b5c981e99fc&format=webp&quality=lossless&width=1536&height=865",
+      "featured": true,
+      "archived": false
+    }
+  ]
 }
