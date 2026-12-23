@@ -51,13 +51,17 @@ export default function Admin() {
       return
     }
     const payload = { ...form, name: form.name.trim() }
-    const result = editing
-      ? await updateProject(editing, payload)
-      : await createProject(payload)
-    setProjects(result.projects)
-    setForm(EMPTY)
-    setEditing('')
-    setError('')
+    try {
+      const result = editing
+        ? await updateProject(editing, payload)
+        : await createProject(payload)
+      setProjects(result.projects)
+      setForm(EMPTY)
+      setEditing('')
+      setError('')
+    } catch (err) {
+      setError(err.message || 'Could not save project.')
+    }
   }
 
   function edit(project) {
@@ -74,16 +78,26 @@ export default function Admin() {
   }
 
   async function toggleArchive(project) {
-    const result = await updateProject(project.id, { archived: !project.archived })
-    setProjects(result.projects)
+    try {
+      const result = await updateProject(project.id, { archived: !project.archived })
+      setProjects(result.projects)
+      setError('')
+    } catch (err) {
+      setError(err.message || 'Could not update project.')
+    }
   }
 
   async function remove(project) {
-    const result = await deleteProject(project.id)
-    setProjects(result.projects)
-    if (editing === project.id) {
-      setEditing('')
-      setForm(EMPTY)
+    try {
+      const result = await deleteProject(project.id)
+      setProjects(result.projects)
+      if (editing === project.id) {
+        setEditing('')
+        setForm(EMPTY)
+      }
+      setError('')
+    } catch (err) {
+      setError(err.message || 'Could not delete project.')
     }
   }
 
