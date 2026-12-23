@@ -1,6 +1,11 @@
+import seedData from '../../data/projects.json'
 import { ADMIN_CODE } from './site'
 
 const LOCAL_KEY = 'death-projects'
+
+function seedProjects() {
+  return Array.isArray(seedData.projects) ? seedData.projects : []
+}
 
 function readLocal() {
   try {
@@ -15,19 +20,28 @@ function writeLocal(projects) {
   localStorage.setItem(LOCAL_KEY, JSON.stringify(projects))
 }
 
+function isLocalHost() {
+  return location.hostname === 'localhost' || location.hostname === '127.0.0.1'
+}
+
 export async function loadProjects() {
   try {
     const res = await fetch('/api/projects', { cache: 'no-store' })
-    if (res.ok) {
+    const type = res.headers.get('content-type') || ''
+    if (res.ok && type.includes('application/json')) {
       const data = await res.json()
-      const projects = Array.isArray(data.projects) ? data.projects : []
-      writeLocal(projects)
-      return projects
+      if (Array.isArray(data.projects)) {
+        writeLocal(data.projects)
+        return data.projects
+      }
     }
   } catch {
-    // Use the last local copy when the API is unavailable.
+    // Fall through to the deployed JSON, then the last local copy.
   }
-  return readLocal()
+
+  const seeded = seedProjects()
+  if (seeded.length) return seeded
+  return isLocalHost() ? readLocal() : []
 }
 
 async function send(path, options = {}) {
@@ -45,24 +59,29 @@ async function send(path, options = {}) {
   return data
 }
 
+function localCreate(project) {
+  const projects = readLocal()
+  const next = {
+    ...project,
+    id: String(Date.now()),
+    featured: Boolean(project.featured),
+    archived: Boolean(project.archived),
+  }
+  if (next.featured) projects.forEach((item) => { item.featured = false })
+  const list = [next, ...projects]
+  writeLocal(list)
+  return { projects: list, project: next }
+}
+
 export async function createProject(project) {
   try {
     return await send('/api/projects', {
       method: 'POST',
       body: JSON.stringify(project),
     })
-  } catch {
-    const projects = readLocal()
-    const next = {
-      ...project,
-      id: String(Date.now()),
-      featured: Boolean(project.featured),
-      archived: Boolean(project.archived),
-    }
-    if (next.featured) projects.forEach((item) => { item.featured = false })
-    const list = [next, ...projects]
-    writeLocal(list)
-    return { projects: list, project: next }
+  } catch (error) {
+    if (isLocalHost()) return localCreate(project)
+    throw error
   }
 }
 
@@ -72,7 +91,8 @@ export async function updateProject(id, patch) {
       method: 'PATCH',
       body: JSON.stringify(patch),
     })
-  } catch {
+  } catch (error) {
+    if (!isLocalHost()) throw error
     const projects = readLocal().map((item) =>
       item.id === id ? { ...item, ...patch, id } : item,
     )
@@ -89,9 +109,11 @@ export async function updateProject(id, patch) {
 export async function deleteProject(id) {
   try {
     return await send(`/api/projects/${id}`, { method: 'DELETE' })
-  } catch {
+  } catch (error) {
+    if (!isLocalHost()) throw error
     const projects = readLocal().filter((item) => item.id !== id)
     writeLocal(projects)
     return { projects }
   }
 }
+
