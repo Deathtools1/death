@@ -116,4 +116,3 @@ export async function deleteProject(id) {
     return { projects }
   }
 }
-
