@@ -14,18 +14,20 @@ Dark portfolio for Death, styled after aaryn.lat, with Home, Projects, Stack, an
 
 Open `/url/admin` and enter `death2026` to add, edit, archive, or delete projects.
 
-On your computer, admin saves into `data/projects.json`.
+On the live Vercel site, those saves go into Blob storage. Everyone who opens `/projects` sees the same list. You do not need to update GitHub after each project.
 
-On Vercel, the live site can **read** that file, but it cannot **write** it. After you add projects locally, replace `data/projects.json` on GitHub. Vercel then redeploys and Projects shows them.
+## One-time Blob setup
 
-## GitHub and Vercel
+1. Push this project to GitHub and wait for Vercel to deploy it.
+2. Open the Vercel project → **Storage** → **Create Storage** → **Blob**.
+3. Set access to **Private**, name the store, and check **Add a read-write token env var to this connection**.
+4. Create the store so it connects to this project.
+5. Confirm `BLOB_READ_WRITE_TOKEN` is set in the Vercel project environment variables.
+6. Redeploy once.
 
-1. Put this project on GitHub. Do not upload `node_modules` or `dist`.
-2. In Vercel, import that GitHub repo. Framework preset: Vite. Build command: `npm run build`. Output directory: `dist`.
-3. After a local admin change, commit and push `data/projects.json`.
-4. Wait for the Vercel deployment to finish, then hard-refresh `/projects`.
+Locally, put the same token in `.env.local` as `BLOB_READ_WRITE_TOKEN=...`. Do not commit that file.
 
-If Projects is still empty, open `https://YOUR-SITE.vercel.app/api/projects`. It should return the same JSON as `data/projects.json`.
+Then use `https://YOUR-SITE.vercel.app/url/admin`. After you add a project, refresh `/projects` on any device.
 
 ## Run
 

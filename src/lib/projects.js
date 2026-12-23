@@ -1,27 +1,8 @@
 import seedData from '../../data/projects.json'
 import { ADMIN_CODE } from './site'
 
-const LOCAL_KEY = 'death-projects'
-
 function seedProjects() {
   return Array.isArray(seedData.projects) ? seedData.projects : []
-}
-
-function readLocal() {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]')
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
-  }
-}
-
-function writeLocal(projects) {
-  localStorage.setItem(LOCAL_KEY, JSON.stringify(projects))
-}
-
-function isLocalHost() {
-  return location.hostname === 'localhost' || location.hostname === '127.0.0.1'
 }
 
 export async function loadProjects() {
@@ -30,18 +11,13 @@ export async function loadProjects() {
     const type = res.headers.get('content-type') || ''
     if (res.ok && type.includes('application/json')) {
       const data = await res.json()
-      if (Array.isArray(data.projects)) {
-        writeLocal(data.projects)
-        return data.projects
-      }
+      if (Array.isArray(data.projects)) return data.projects
     }
   } catch {
-    // Fall through to the deployed JSON, then the last local copy.
+    // Fall through to the last deployed project list.
   }
 
-  const seeded = seedProjects()
-  if (seeded.length) return seeded
-  return isLocalHost() ? readLocal() : []
+  return seedProjects()
 }
 
 async function send(path, options = {}) {
@@ -55,64 +31,23 @@ async function send(path, options = {}) {
   })
   const data = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(data.error || 'Request failed')
-  if (Array.isArray(data.projects)) writeLocal(data.projects)
   return data
 }
 
-function localCreate(project) {
-  const projects = readLocal()
-  const next = {
-    ...project,
-    id: String(Date.now()),
-    featured: Boolean(project.featured),
-    archived: Boolean(project.archived),
-  }
-  if (next.featured) projects.forEach((item) => { item.featured = false })
-  const list = [next, ...projects]
-  writeLocal(list)
-  return { projects: list, project: next }
-}
-
 export async function createProject(project) {
-  try {
-    return await send('/api/projects', {
-      method: 'POST',
-      body: JSON.stringify(project),
-    })
-  } catch (error) {
-    if (isLocalHost()) return localCreate(project)
-    throw error
-  }
+  return send('/api/projects', {
+    method: 'POST',
+    body: JSON.stringify(project),
+  })
 }
 
 export async function updateProject(id, patch) {
-  try {
-    return await send(`/api/projects/${id}`, {
-      method: 'PATCH',
-      body: JSON.stringify(patch),
-    })
-  } catch (error) {
-    if (!isLocalHost()) throw error
-    const projects = readLocal().map((item) =>
-      item.id === id ? { ...item, ...patch, id } : item,
-    )
-    if (patch.featured) {
-      projects.forEach((item) => {
-        if (item.id !== id) item.featured = false
-      })
-    }
-    writeLocal(projects)
-    return { projects }
-  }
+  return send(`/api/projects/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(patch),
+  })
 }
 
 export async function deleteProject(id) {
-  try {
-    return await send(`/api/projects/${id}`, { method: 'DELETE' })
-  } catch (error) {
-    if (!isLocalHost()) throw error
-    const projects = readLocal().filter((item) => item.id !== id)
-    writeLocal(projects)
-    return { projects }
-  }
+  return send(`/api/projects/${id}`, { method: 'DELETE' })
 }

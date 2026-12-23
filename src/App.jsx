@@ -1,4 +1,5 @@
 import { NavLink, Route, Routes } from 'react-router-dom'
+import CodeRain from './components/CodeRain.jsx'
 import Home from './pages/Home.jsx'
 import Projects from './pages/Projects.jsx'
 import Stack from './pages/Stack.jsx'
@@ -49,6 +50,7 @@ export default function App() {
   return (
     <div className="shell">
       <div className="panel">
+        <CodeRain />
         <div className="panel-bg" aria-hidden="true" />
         <nav className="nav-notch" aria-label="Primary">
           <div className="nav-list">

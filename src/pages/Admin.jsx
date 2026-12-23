@@ -132,7 +132,7 @@ export default function Admin() {
     <div className="page">
       <div className="admin-panel">
         <h1 className="section-title">admin</h1>
-        <p className="section-sub">add projects and archive old ones.</p>
+        <p className="section-sub">add projects and archive old ones. saves go live for everyone.</p>
 
         <form onSubmit={save}>
           <div className="field">

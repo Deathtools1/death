@@ -50,7 +50,10 @@ export default function Projects() {
   const [projects, setProjects] = useState([])
 
   useEffect(() => {
-    loadProjects().then(setProjects)
+    const refresh = () => loadProjects().then(setProjects)
+    refresh()
+    window.addEventListener('focus', refresh)
+    return () => window.removeEventListener('focus', refresh)
   }, [])
 
   const live = projects.filter((item) => !item.archived)
