@@ -1,3 +1,8 @@
 {
-  "rewrites": [{ "source": "/api/live", "destination": "/api/live" }]
+  "rewrites": [
+    { "source": "/api/live", "destination": "/api/live" },
+    { "source": "/api/projects", "destination": "/api/projects" },
+    { "source": "/api/projects/(.*)", "destination": "/api/projects" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
 }

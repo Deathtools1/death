@@ -1,6 +1,6 @@
 # Death
 
-Personal site for Death (`@death.codes`) with Discord coding services, live TikTok stats, and a light grey paper layout.
+Dark portfolio for Death, styled after aaryn.lat, with Home, Projects, Stack, and More.
 
 ## Links
 
@@ -10,18 +10,13 @@ Personal site for Death (`@death.codes`) with Discord coding services, live TikT
 - TikTok: https://www.tiktok.com/@death.codes
 - Email: bloxifyservices.noreply@gmail.com
 
+## Admin
+
+Open `/url/admin` and enter `death2026` to add, edit, archive, or delete projects.
+
 ## Run
 
 ```bash
 npm install
 npm run dev
-```
-
-`/api/live` pulls TikTok profile stats and Discord invite counts. When videos are published on `@death.codes`, the most watched section fills from that account.
-
-## Build
-
-```bash
-npm run build
-npm run preview
 ```
