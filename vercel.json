@@ -1,8 +1,16 @@
 {
+  "functions": {
+    "api/projects.js": {
+      "includeFiles": "data/projects.json"
+    },
+    "api/projects/[id].js": {
+      "includeFiles": "data/projects.json"
+    }
+  },
   "rewrites": [
     { "source": "/api/live", "destination": "/api/live" },
     { "source": "/api/projects", "destination": "/api/projects" },
-    { "source": "/api/projects/(.*)", "destination": "/api/projects" },
+    { "source": "/api/projects/(.*)", "destination": "/api/projects/[id]" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
